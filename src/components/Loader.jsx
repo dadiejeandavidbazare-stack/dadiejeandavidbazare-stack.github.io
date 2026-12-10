@@ -1,6 +1,7 @@
 // Écran d'entrée : pourcentage réel (polices, scène 3D, première image) et petite animation de données.
 import { useEffect, useState } from 'react'
 import { store } from '../fx/journey.js'
+import { env } from '../hooks/env.js'
 import { pauseScroll, resumeScroll } from '../fx/smooth.js'
 
 export default function Loader({ onDone }) {
@@ -19,7 +20,7 @@ export default function Loader({ onDone }) {
     }
     const timer = setInterval(() => {
       const time = Math.min(1, (performance.now() - start) / 1300)
-      const target = Math.min(time * 100, 15 + (fonts ? 25 : 0) + (store.ready ? 60 : time * 35))
+      const target = Math.min(time * 100, 15 + (fonts ? 25 : 0) + (store.ready || env.tier === 'off' ? 60 : time * 35))
       shown = Math.min(target, shown + Math.max(1, (target - shown) * 0.2))
       setPct(Math.round(shown))
       if (shown >= 99.5) finish()

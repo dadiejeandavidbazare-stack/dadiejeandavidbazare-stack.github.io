@@ -1,6 +1,7 @@
 // Détection des capacités.
 //  tier : 'high' | 'low' | 'off'   (off = pas de WebGL ; forcer avec ?q=high|low|off)
-//  mode : 'full' (ordinateur) | 'lite' (mobile / machine modeste) | 'flat' (2D, sans animations liées au défilement)
+//  mode : 'full' (ordinateur) | 'lite' (petit écran ou tactile) | 'flat' (statique : uniquement si l'appareil demande moins d'animations)
+//  Une machine modeste ou sans WebGL garde tout le récit : seule la 3D est allégée ou retirée.
 const mq = (q) => typeof matchMedia !== 'undefined' && matchMedia(q).matches
 
 function hasWebGL() {
@@ -19,9 +20,9 @@ export function detectEnv() {
   const weak = cores <= 4 || mem <= 4
   let tier = !hasWebGL() ? 'off' : small || weak ? 'low' : 'high'
   if (q === 'high' || q === 'low' || q === 'off') tier = q
-  const mode = reduce || tier === 'off' ? 'flat' : tier === 'low' || small ? 'lite' : 'full'
+  const mode = reduce ? 'flat' : small ? 'lite' : 'full'
   // budget de particules selon la machine
-  const particles = mode === 'full' ? (cores >= 8 && mem >= 8 ? 20000 : 13000) : 5500
+  const particles = mode === 'full' && tier === 'high' ? (cores >= 8 && mem >= 8 ? 20000 : 13000) : 5500
   return { tier, reduce, small, mode, particles }
 }
 

@@ -9,6 +9,7 @@ import { store } from '../fx/journey.js'
 import { pauseScroll, resumeScroll } from '../fx/smooth.js'
 import { SectionHead, glowMove } from './Reveal.jsx'
 import AccessDiagram from './AccessDiagram.jsx'
+import { Stats } from './Count.jsx'
 
 const srcOf = (v, theme) => (typeof v.src === 'string' ? v.src : v.src[theme])
 
@@ -16,7 +17,7 @@ function Visual({ v, theme, lang, ...rest }) {
   return <img src={srcOf(v, theme)} alt={v.alt[lang]} decoding="async" {...rest} />
 }
 
-function Card({ p, onOpen, t, theme }) {
+function Card({ p, onOpen, onFocus, t, theme }) {
   const tilt = (e) => {
     if (env.mode !== 'full') return
     glowMove(e)
@@ -28,7 +29,7 @@ function Card({ p, onOpen, t, theme }) {
   const reset = (e) => ['--rx', '--ry', '--px', '--py'].forEach((k) => e.currentTarget.style.removeProperty(k))
   const d = p[t.lang]
   return (
-    <button className="card proj" data-cursor={t.projects.cursor} onPointerMove={tilt} onPointerLeave={reset} onClick={() => onOpen(p)} aria-haspopup="dialog">
+    <button className="card proj" data-cursor={t.projects.cursor} onPointerMove={tilt} onPointerLeave={reset} onClick={() => onOpen(p)} onFocus={onFocus} aria-haspopup="dialog">
       <div className="cover">
         <div className="cover-in">{p.diagram ? <AccessDiagram lang={t.lang} /> : <Visual v={p.visuals[0]} theme={theme} lang={t.lang} width="800" height="500" loading="lazy" />}</div>
         {p.confidential && <span className="lock mono">internal</span>}
@@ -37,6 +38,7 @@ function Card({ p, onOpen, t, theme }) {
         <span className="mono label">{d.tag}</span>
         <h3>{d.title}</h3>
         <p>{d.summary}</p>
+        {p.figures && <Stats items={p.figures.map((f) => ({ ...f, label: f[t.lang] }))} />}
         {d.notes && <p className="proj-notes mono">{d.notes.map((n) => <span key={n}>{n}</span>)}</p>}
         <div className="chips">{p.stack.slice(0, 4).map((s) => <span key={s} className="chip">{s}</span>)}</div>
         <span className="more mono">{t.projects.open} <b aria-hidden>→</b></span>
@@ -105,22 +107,42 @@ function Modal({ p, onClose, t, theme }) {
   )
 }
 
-export default function Projects() {
+export default function Projects({ deck }) {
   const { t, lang } = useLang()
   const theme = useTheme()
   const [open, setOpen] = useState(null)
   const close = useCallback(() => setOpen(null), [])
+  const section = useRef()
   const tt = { ...t, lang }
 
+  // clavier : la fiche qui reçoit le focus est amenée au-dessus de la pile
+  const focusCard = (e, i) => {
+    if (!deck || !e.currentTarget.matches(':focus-visible')) return
+    const el = section.current, total = (projects.length - 2) * 1.2 + 1.4
+    const p = i === 0 ? 0 : ((i - 1) * 1.2 + 1) / total
+    scrollTo({ top: el.getBoundingClientRect().top + scrollY + p * (el.offsetHeight - innerHeight), behavior: 'instant' })
+  }
+  const cards = projects.map((p, i) => (
+    <div className="slot" key={p.id} {...(deck ? {} : { 'data-slide': i % 2 ? 'right' : 'left' })}>
+      <Card p={p} t={tt} theme={theme} onOpen={setOpen} onFocus={(e) => focusCard(e, i)} />
+    </div>
+  ))
+  const head = (
+    <>
+      <SectionHead num="03" label={t.projects.label} title={t.projects.title} />
+      {!deck && <p className="mono hint-line">{t.projects.hint}</p>}
+    </>
+  )
+
   return (
-    <section id="projects" data-zone="projects" className="sec projects">
-      <div className="wrap">
-        <SectionHead num="03" label={t.projects.label} title={t.projects.title} />
-        <p className="mono hint-line">{t.projects.hint}</p>
-        <div className="proj-grid">
-          {projects.map((p) => <div className="slot" key={p.id} data-step><Card p={p} t={tt} theme={theme} onOpen={setOpen} /></div>)}
+    <section id="projects" data-zone="projects" ref={section} key={deck ? 'deck' : 'grid'} className={'projects ' + (deck ? 'zone deck' : 'sec')}>
+      {deck ? (
+        <div className="pin">
+          <div className="wrap">{head}<div className="deck-stage">{cards}</div></div>
         </div>
-      </div>
+      ) : (
+        <div className="wrap">{head}<div className="proj-grid">{cards}</div></div>
+      )}
       {createPortal(<AnimatePresence>{open && <Modal p={open} t={tt} theme={theme} onClose={close} />}</AnimatePresence>, document.body)}
     </section>
   )

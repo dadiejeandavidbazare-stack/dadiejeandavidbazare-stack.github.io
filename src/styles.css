@@ -168,16 +168,18 @@ main,.foot{position:relative;z-index:1}
 .zone{position:relative}
 .pin{display:flex;flex-direction:column;justify-content:center;padding:4.5rem 0 1.5rem}
 .fx .zone>.pin{position:sticky;top:0;height:100svh;overflow:clip}
-.mode-full .hero{height:120vh}
+.mode-full .hero{height:140vh}
 .mode-full .about{height:125vh}
-.mode-full .stack{height:150vh}
+.mode-full .stack{height:140vh}
+.projects.deck{height:200vh;padding:0}
 /* mobile et machines modestes : rien n'est épinglé, tout défile normalement */
 .mode-lite .zone>.pin{position:relative;height:auto;overflow:clip}
 .mode-lite .hero>.pin{min-height:100svh}
 .mode-lite .about>.pin,.mode-lite .stack>.pin{padding:5rem 0 2rem}
 .no-fx .zone>.pin{padding:clamp(4.5rem,10vw,7rem) 0 2rem}
 .no-fx .hero>.pin{min-height:100svh}
-[data-step]:focus-within,.hero-inner:focus-within,.sec-head:focus-within{opacity:1!important}
+/* au clavier, un élément qui reçoit le focus est montré en place */
+[data-slide]:focus-within,.hero-inner:focus-within{transform:none!important;clip-path:none!important}
 .word{display:inline-block;white-space:nowrap}
 .piece{display:inline-block}
 
@@ -504,3 +506,60 @@ html[data-theme="dark"] .sec-num span,html[data-theme="dark"] .lang .on{backgrou
 .proj-grid .slot{will-change:transform}
 /* écran peu haut : le numéro du chapitre 1 laisse la place au contenu */
 @media (min-width:821px) and (max-height:760px){.about .sec-num{display:none}}
+
+/* ===== récit au défilement ===== */
+/* les lettres des titres montent depuis un cache */
+.fx .sec-head .word{overflow:hidden;vertical-align:top;padding:.14em .04em .1em;margin:-.14em -.04em -.1em}
+.piece{transform-origin:0 100%}
+.fx [data-wipe],.fx [data-slide]{will-change:transform}
+.stats{list-style:none;display:flex;flex-wrap:wrap;gap:.5rem 1.8rem;margin:.2rem 0 0}
+.stats li{display:flex;align-items:baseline;gap:.45rem}
+.stats b{font:700 1.7rem/1.2 var(--f-head);color:var(--cyan);font-variant-numeric:tabular-nums}
+.stats span{font-size:.82rem;color:var(--mut)}
+.stats b span{font:inherit;color:inherit}
+.stack-group h3 small{margin-left:auto;font-size:.68rem;font-weight:400;color:var(--mut)}
+.method .exp-card .stats{margin-top:1rem}
+.about .stats{margin-top:min(.9rem,1.4vh)}
+.about .fact{padding:min(.9rem,1.1vh) 1.1rem}
+/* pile de projets */
+.projects.deck .pin{justify-content:flex-start;padding:4.4rem 0 1rem}
+.projects.deck .sec-head{margin-bottom:3.1rem}
+.projects.deck .sec-num{display:none}
+.deck-stage{position:relative;height:min(30rem,calc(100svh - 15rem));min-height:17rem}
+.deck-stage .slot{position:absolute;inset:0;display:flex;transform-origin:50% 0;will-change:transform}
+.deck-stage .proj::before,.deck-stage .proj::after{display:none}
+.deck-stage .proj{transition:none;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);width:100%;height:100%}
+.deck-stage .proj .cover{aspect-ratio:auto;height:100%;min-height:0;overflow:hidden}
+.deck-stage .proj-body{align-self:center;gap:min(.55rem,1vh);padding:min(1.4rem,2vh) 1.7rem}
+.deck-stage .proj-body h3{font-size:min(1.9rem,5vh)}
+.deck-stage .proj-body p{font-size:min(1rem,2.5vh);line-height:1.5}
+.deck-stage .stats b{font-size:min(1.7rem,4.4vh)}
+html[data-theme="dark"] .projects.deck .proj{background-color:#080d1a}
+html[data-theme="light"] .projects.deck .proj{background-color:#fff}
+@media (max-height:700px){.method{padding-block:4.5rem 1.5rem}.method .sec-num{display:none}.contact-sec .sec-num{display:none}}
+/* écran peu haut : tout le chapitre contact tient sous le menu, pied de page compris */
+@media (min-width:901px) and (max-height:700px){
+  .contact-sec{min-height:calc(100svh - 4rem);align-items:flex-start;padding-block:4.4rem 0}
+  .contact-sec .sec-head{margin-bottom:.7rem}
+  .contact-sec .sec-head h2{font-size:2.2rem}
+  .contact-sec .lead{font-size:.98rem;line-height:1.55;margin-bottom:.8rem}
+  .contact-sec .form{padding:.9rem 1.2rem;gap:.45rem}
+  .contact-sec textarea{height:3.8rem}
+  .contact-sec .cta-row{margin-top:.8rem}
+  .foot{padding-block:1rem}
+}
+.exp-card .stats li{padding-left:0}.exp-card .stats li::before{content:none}
+/* les blocs qui attendent hors champ ne doivent pas élargir la page (clip ne gêne pas les sections épinglées) */
+main{overflow-x:clip}
+@media (max-width:560px){.no-fx .zone>.pin{padding:4.5rem 0 .5rem}.no-fx .sec{padding-block:3.5rem 1rem}}
+@media (max-width:560px){.mode-lite .sec{padding-block:3.5rem 1rem}.mode-lite .stack>.pin{padding:4rem 0 1rem}}
+/* pile : une ombre courte coûte bien moins cher à redessiner */
+html .projects.deck .deck-stage .proj{box-shadow:0 -6px 14px -10px rgba(2,6,23,.5)}
+/* la pile anime déjà ces blocs : une transition CSS en plus les redessinerait à chaque image */
+.deck-stage .cover-in{transition:none;will-change:transform}
+.deck-stage .cover img{transition:none}
+.deck-stage .slot{contain:layout style}
+/* fluidité : le menu et le fond fixes gardent chacun leur calque, sans masque à recalculer à chaque image */
+.fx .nav{mask-image:none;-webkit-mask-image:none}
+.progress,.bg-grid{will-change:transform}
+.progress::after{box-shadow:none}

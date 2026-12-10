@@ -24,8 +24,11 @@ export function Stars() {
     for (let i = 0; i < n; i++) a.set([(Math.random() - 0.5) * 90, (Math.random() - 0.5) * 60, 15 - Math.random() * 190], i * 3)
     return a
   }, [])
+  const root = useRef()
+  // les étoiles basculent avec le défilement
+  useFrame(() => { root.current.rotation.z = store.y * 0.00016 })
   return (
-    <points frustumCulled={false}>
+    <points ref={root} frustumCulled={false}>
       <bufferGeometry><bufferAttribute attach="attributes-position" args={[pos, 3]} /></bufferGeometry>
       <pointsMaterial color={light ? '#33415f' : '#6f8bd8'} size={light ? 0.1 : 0.09} sizeAttenuation transparent opacity={light ? 0.5 : 0.55} depthWrite={false} />
     </points>
@@ -82,7 +85,7 @@ export function StackBlocks() {
     const t = clock.elapsedTime, p = progress('stack'), wide = size.width > 900
     const assemble = Math.max(enter('stack') * 0.35, 0.35 + p * 1.5)
     const orbit = smooth(range(p, 0.5, 0.86))
-    root.current.position.set(wide ? 1.9 : 0, wide ? 0 : -0.3, -62)
+    root.current.position.set(wide ? 2.8 : 0, wide ? 0 : -0.3, -62)
     root.current.scale.setScalar(wide ? 0.95 : Math.max(0.42, Math.min(0.7, size.width / size.height)))
     const spin = t * 0.18 + p * 2.4
     data.forEach((d, i) => {
@@ -166,7 +169,7 @@ export function Tunnel() {
     root.current.scale.x = Math.min(1, Math.max(0.5, size.width / size.height / 1.5))
     const t = clock.elapsedTime
     seeds.forEach((s, i) => {
-      dummy.position.set(s.x, s.y, -130 + ((s.z + t * 0.05 * s.s) % 1) * 60)
+      dummy.position.set(s.x, s.y, -130 + ((s.z + t * 0.05 * s.s + store.y * 0.0006) % 1) * 60)
       dummy.scale.set(0.07, 0.07, 0.5 * s.s); dummy.updateMatrix()
       packets.current.setMatrixAt(i, dummy.matrix)
     })
@@ -194,7 +197,7 @@ export function ProjectsField() {
     const visible = nearZ(camera, -112, -175)
     root.current.visible = visible
     if (!visible) return
-    root.current.children.forEach((m, i) => { m.rotation.x = m.rotation.y = clock.elapsedTime * shapes[i].speed })
+    root.current.children.forEach((m, i) => { m.rotation.x = m.rotation.y = clock.elapsedTime * shapes[i].speed + store.y * 0.0016 * (i % 2 ? 1 : -1) })
   })
   return (
     <group ref={root}>

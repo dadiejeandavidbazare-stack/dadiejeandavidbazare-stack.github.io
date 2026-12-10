@@ -8,7 +8,7 @@ import { useTheme } from '../hooks/theme.js'
 
 const VERT = /* glsl */ `
   uniform float uTime, uPx, uA, uB, uC, uD, uE, uAspect, uDbScale, uLight, uFocus;
-  uniform float uClear; uniform vec2 uRes; uniform vec4 uRects[RECTS];
+  uniform float uClear, uSpin; uniform vec2 uRes; uniform vec4 uRects[RECTS];
   uniform vec2 uMouse; uniform vec3 uGalPos, uDbPos; uniform mat3 uGalRot, uSphRot;
   attribute vec3 aSph, aFlux, aDb, aCloud; attribute float aRand, aRad;
   varying vec3 vColor; varying float vAlpha, vBlur;
@@ -24,7 +24,9 @@ const VERT = /* glsl */ `
     vec3 p = mix(gal, sph, st(uA));
     p = mix(p, flux, st(uB));
     p = mix(p, db, st(uC));
-    p = mix(p, aCloud, st(uD));
+    // le nuage tourne avec le défilement
+    float cs = cos(uSpin), sn = sin(uSpin);
+    p = mix(p, vec3(mat2(cs, sn, -sn, cs)*aCloud.xy, aCloud.z), st(uD));
     p = mix(p, gal, st(uE));
     vec4 mv = modelViewMatrix*vec4(p,1.0);
     gl_Position = projectionMatrix*mv;
@@ -77,7 +79,7 @@ const FRAG = /* glsl */ `
 
 const R = 4.4
 const RECTS = 14
-const TEXT = '.sec-head h2, .lead, .about .facts, .card, .stack-lists, .hint-line, .contact-sec .wrap > :first-child'
+const TEXT = '.sec-head h2, .lead, .about .stats, .card, .stack-lists, .hint-line, .contact-sec .wrap > :first-child'
 
 // Rectangles de texte visibles, en pixels depuis le bas gauche (repère du shader)
 function textRects(rects) {
@@ -142,7 +144,7 @@ export default function Particles({ points }) {
   const empty = useMemo(() => new Float32Array(count * 3), [count])
   const initials = useRef(null)
   useEffect(() => { document.fonts.load('700 220px Poppins').finally(() => { initials.current = sampleInitials(count) }) }, [count])
-  const material = useRef()
+  const material = useRef(), frame = useRef(0)
   const defines = useMemo(() => ({ RECTS }), [])
   const light = useTheme() === 'light'
   const { size, gl } = useThree()
@@ -151,7 +153,7 @@ export default function Particles({ points }) {
     uAspect: { value: 1 }, uDbScale: { value: 1 }, uLight: { value: 0 }, uFocus: { value: 8 }, uMouse: { value: new THREE.Vector2(9, 9) },
     uGalPos: { value: new THREE.Vector3() }, uDbPos: { value: new THREE.Vector3(0, 0, -30) },
     uGalRot: { value: new THREE.Matrix3() }, uSphRot: { value: new THREE.Matrix3() },
-    uClear: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) },
+    uClear: { value: 0 }, uSpin: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) },
     uRects: { value: Array.from({ length: RECTS }, () => new THREE.Vector4(-1e5, -1e5, -1e5, -1e5)) },
   }), [])
   const mouse = useRef(new THREE.Vector2(9, 9)), eased = useRef(new THREE.Vector2())
@@ -174,10 +176,16 @@ export default function Particles({ points }) {
     const aboutIn = store.boxes.about ? range(store.y, store.boxes.about.top - store.vh, store.boxes.about.top + (store.boxes.about.height - store.vh) * 0.45) : 0
     u.uA.value = a; u.uB.value = b; u.uC.value = smooth(aboutIn)
     u.uD.value = smooth(range(about, 0.74, 1)); u.uE.value = smooth(enter('contact'))
+    // derrière la pile de projets, les fiches cachent la scène : moins de points à dessiner
+    const pr = store.boxes.projects
+    const covered = pr && store.y > pr.top - store.vh * 0.4 && store.y < pr.top + pr.height - store.vh * 0.6
+    points.current.geometry.setDrawRange(0, Math.floor(count * (store.quality >= 3 ? 0.6 : 1) * (covered ? 0.35 : 1)))
     u.uTime.value = t
+    u.uSpin.value = store.y * 0.0007
     // après l'accueil, le texte reste dégagé
     u.uClear.value = smooth(range(hero, 0.72, 0.95))
-    if (u.uClear.value > 0) { textRects(u.uRects.value); u.uRes.value.set(window.innerWidth, window.innerHeight) }
+    // lire la mise en page à chaque image coûte cher : une image sur quatre suffit, aucune si les fiches couvrent la scène
+    if (u.uClear.value > 0 && !covered && (frame.current++ & 3) === 0) { textRects(u.uRects.value); u.uRes.value.set(window.innerWidth, window.innerHeight) }
     u.uLight.value = light ? 1 : 0
     u.uFocus.value = store.focusDist || 8
     u.uPx.value = gl.getPixelRatio() * (size.width < 700 ? 1.7 : 1.35)
@@ -188,7 +196,7 @@ export default function Particles({ points }) {
     const back = u.uE.value
     u.uGalPos.value.set(wide ? (light ? 3.1 : 2.2) * (1 - back) : 0, wide ? 0 : 3.1 * (1 - back), 0)
     const s = (wide ? 1 : 0.72) * (1 + back * 3)
-    u.uGalRot.value.setFromMatrix4(m4.makeRotationFromEuler(eu.set(1.0 + my * 0.16, t * 0.06 + mx * 0.3 + a * 1.2, 0)).scale({ x: s, y: s, z: s }))
+    u.uGalRot.value.setFromMatrix4(m4.makeRotationFromEuler(eu.set(1.0 + my * 0.16, t * 0.06 + mx * 0.3 + a * 2.6, 0)).scale({ x: s, y: s, z: s }))
     u.uSphRot.value.setFromMatrix4(m4.makeRotationFromEuler(eu.set(0.25, t * 0.25 + hero * 3, 0)).scale({ x: wide ? 1 : 0.72, y: wide ? 1 : 0.72, z: wide ? 1 : 0.72 }))
     // initiales : à droite du texte sur grand écran, au-dessus sur mobile
     const halfW = Math.tan((55 / 2) * Math.PI / 180) * 8 * u.uAspect.value

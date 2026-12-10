@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useLang } from '../hooks/lang.jsx'
 import { links, fallbackMail } from '../data/content.js'
-import { Reveal, SectionHead, glowMove } from './Reveal.jsx'
+import { SectionHead, glowMove } from './Reveal.jsx'
 
 export const cvHref = (lang) => `${import.meta.env.BASE_URL}cv/CV_David_Bazare_${lang === 'fr' ? 'FR' : 'EN'}.pdf`
 // Formulaire Formspree « Portfolio » (identifiant public, visible dans le site) ; VITE_FORMSPREE_ID le remplace
@@ -35,18 +35,18 @@ export default function Contact() {
       <div className="wrap">
         <SectionHead num="05" label={t.contact.label} title={t.contact.title} />
         <div className="grid-2 contact-grid">
-          <Reveal>
-            <p className="lead">{t.contact.lead}</p>
-            <ul className="links">
+          <div>
+            <p className="lead" data-wipe>{t.contact.lead}</p>
+            <ul className="links" data-slide="left">
               <li><a href={links.linkedin} target="_blank" rel="noopener noreferrer"><span className="mono">in</span>{links.linkedinLabel}</a></li>
               <li><a href={links.github} target="_blank" rel="noopener noreferrer"><span className="mono">gh</span>{links.githubLabel}</a></li>
             </ul>
-            <div className="cta-row">
+            <div className="cta-row" data-slide="up">
               <a className="btn ghost dl" href={cvHref('fr')} download>{t.contact.cvFr}<span aria-hidden>↓</span></a>
               <a className="btn ghost dl" href={cvHref('en')} download>{t.contact.cvEn}<span aria-hidden>↓</span></a>
             </div>
-          </Reveal>
-          <Reveal delay={0.12}>
+          </div>
+          <div data-slide="right">
             <form className="card form" onSubmit={submit} onPointerMove={glowMove}>
               <label><span className="mono">{t.contact.name}</span><input name="name" required autoComplete="name" /></label>
               <label><span className="mono">{t.contact.email}</span><input name="email" type="email" required autoComplete="email" /></label>
@@ -60,7 +60,7 @@ export default function Contact() {
                 </div>
               )}
             </form>
-          </Reveal>
+          </div>
         </div>
       </div>
     </section>

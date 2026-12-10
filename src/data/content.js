@@ -31,15 +31,13 @@ export const content = {
       title: 'Un esprit données, des systèmes qui tiennent.',
       p1: 'Élève ingénieur Big Data à l’Université Euromed de Fès (EIDIA), je suis passionné par le Data Engineering, l’IA et les systèmes distribués.',
       p2: 'Je conçois aussi des sites web en freelance. Basé au Maroc · disponible à distance.',
-      facts: [
-        ['// études', 'Élève ingénieur Big Data – Université Euromed de Fès (EIDIA)'],
-        ['// base', 'Basé au Maroc · disponible à distance'],
-        ['// focus', 'Data Engineering · IA · systèmes distribués'],
-      ],
+      focus: ['// focus', 'Data Engineering · IA · systèmes distribués'],
+      stats: ['études de cas', 'domaines : data, back-end, web'],
     },
     stack: {
       label: '// chapitre 2 · ce que je sais faire',
       title: 'Data, back-end, web.',
+      unit: 'technologies',
       pillars: {
         data: { t: 'Data', d: 'Pipelines ETL, stockage, dashboards et modèles d’IA.' },
         backend: { t: 'Back-end', d: 'API FastAPI, sécurité, tests et déploiement.' },
@@ -49,6 +47,7 @@ export const content = {
     method: {
       label: '// chapitre 4 · ma façon de travailler',
       title: 'Construire, tester, tracer.',
+      stats: ['endpoints d’API', 'tests automatisés'],
       work: 'Expérience',
       job: {
         date: '2026', title: 'Stagiaire IT', org: 'DSI de MTN Côte d’Ivoire',
@@ -116,15 +115,13 @@ export const content = {
       title: 'A data mindset, systems that hold up.',
       p1: 'A Big Data engineering student at Euromed University of Fez (EIDIA), I’m passionate about Data Engineering, AI and distributed systems.',
       p2: 'I also design websites as a freelancer. Based in Morocco · available remotely.',
-      facts: [
-        ['// studies', 'Big Data engineering student – Euromed University of Fez (EIDIA)'],
-        ['// base', 'Based in Morocco · available remotely'],
-        ['// focus', 'Data Engineering · AI · distributed systems'],
-      ],
+      focus: ['// focus', 'Data engineering · AI · distributed systems'],
+      stats: ['case studies', 'areas: data, back-end, web'],
     },
     stack: {
       label: '// chapter 2 · what I can do',
       title: 'Data, back-end, web.',
+      unit: 'technologies',
       pillars: {
         data: { t: 'Data', d: 'ETL pipelines, storage, dashboards and AI models.' },
         backend: { t: 'Back-end', d: 'FastAPI APIs, security, testing and deployment.' },
@@ -134,6 +131,7 @@ export const content = {
     method: {
       label: '// chapter 4 · how I work',
       title: 'Build, test, trace.',
+      stats: ['API endpoints', 'automated tests'],
       work: 'Experience',
       job: {
         date: '2026', title: 'IT Intern', org: 'IT Department, MTN Côte d’Ivoire',

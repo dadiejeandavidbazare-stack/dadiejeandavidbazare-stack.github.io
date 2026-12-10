@@ -70,6 +70,7 @@ export const projects = [
   },
   {
     id: 'agronova',
+    figures: [{ to: 38, fr: 'classes', en: 'classes' }, { to: 95, prefix: '≈ ', suffix: ' %', fr: 'de précision en validation', en: 'validation accuracy' }],
     link: 'https://github.com/dadiejeandavidbazare-stack/Smart_Agri_Monitoring',
     stack: ['Python', 'TensorFlow/Keras', 'FastAPI', 'Streamlit', 'Docker'],
     visuals: [
@@ -115,6 +116,7 @@ export const projects = [
   },
   {
     id: 'charging-admin',
+    figures: [{ to: 40, prefix: '≈ ', fr: 'endpoints d’API', en: 'API endpoints' }, { to: 45, suffix: '+', fr: 'tests automatisés', en: 'automated tests' }],
     confidential: true,
     diagram: 'access',
     stack: ['Python', 'FastAPI', 'SQLAlchemy', 'Docker', 'GitHub Actions'],
