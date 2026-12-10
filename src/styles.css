@@ -155,7 +155,7 @@ html.has-cursor .cursor-dot,html.has-cursor .cursor-ring{opacity:1}
 @media (max-width:560px){.grid-4{grid-template-columns:1fr}.cta-row .btn{flex:1 1 100%;justify-content:center}.scroll-hint{display:none}}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0s!important}
 }
 
 /* ===== voyage : zones épinglées ===== */
@@ -195,6 +195,12 @@ main,.foot{position:relative;z-index:1}
 .letter{display:inline-block;color:transparent;background:var(--grad) calc(var(--k)*100%) 0/900% 100%;-webkit-background-clip:text;background-clip:text}
 .role{display:flex;align-items:center;gap:.7rem;margin:min(1.2rem,2vh) 0 min(1.4rem,2.2vh);font:600 clamp(1.3rem,3vw,2rem)/1.2 var(--f-head);min-height:2.4rem}
 .role .prompt{color:var(--cyan);font-size:1.1rem}
+.role{opacity:0;transition:opacity .5s ease 1.15s;translate:0 var(--grow,0px)}
+.role.on{opacity:1}
+.role-text{display:inline-block;animation:role-in .3s ease-out}
+@keyframes role-in{from{opacity:.35;transform:translateY(.35em)}}
+/* le nom grossit au défilement : « Bonjour » et le métier s'écartent d'autant */
+.hero .hello{translate:0 calc(var(--grow,0px) * -1)}
 .caret{width:2px;height:1.3em;background:var(--cyan);animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
 .sub{max-width:34rem;color:#aeb9cc;font-size:1.1rem}

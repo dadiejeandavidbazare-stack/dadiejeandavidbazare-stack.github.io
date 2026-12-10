@@ -85,6 +85,7 @@ export function useScrubText(lang, deck) {
         const hero = { trigger: '#top', start: 'top top', end: 'bottom bottom', scrub: 0.4, invalidateOnRefresh: true }
         gsap.fromTo('.hero-inner', { y: 0 }, { y: () => -innerHeight * 0.92, ease: 'power1.in', scrollTrigger: hero })
         gsap.fromTo('.hero .name', { scale: 1 }, { scale: 1.22, transformOrigin: '0% 50%', ease: 'none', scrollTrigger: hero })
+        gsap.fromTo('.hero-inner', { '--grow': '0px' }, { '--grow': () => `${document.querySelector('.hero .name').offsetHeight * 0.11}px`, ease: 'none', scrollTrigger: hero })
       }
     })
     const id = setTimeout(() => ScrollTrigger.refresh(), 60)

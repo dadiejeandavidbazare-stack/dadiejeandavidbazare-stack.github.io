@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { useLang } from '../hooks/lang.jsx'
 import { cvHref } from './Contact.jsx'
 
@@ -20,17 +20,14 @@ export default function Hero({ ready }) {
             <span className="sr-only">{t.hero.name}</span>
             <span className="name" aria-hidden="true">
               {[...t.hero.name].map((c, k) => (
-                <motion.span key={k} className="letter" style={{ '--k': k / t.hero.name.length }} {...intro(0.25 + k * 0.04, 46)}>{c === ' ' ? ' ' : c}</motion.span>
+                <motion.span key={k} className="letter" style={{ '--k': k / t.hero.name.length }} {...intro(0.25 + k * 0.04, 18)}>{c === ' ' ? ' ' : c}</motion.span>
               ))}
             </span>
           </h1>
-          <div className="role" aria-live="polite">
+          {/* apparaît quand le nom est en place ; le métier est toujours dans la page, jamais vide entre deux */}
+          <div className={'role' + (ready ? ' on' : '')} aria-live="polite">
             <span className="mono prompt">&gt;</span>
-            <AnimatePresence mode="wait">
-              <motion.span key={lang + role} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -14 }} transition={{ duration: 0.3 }}>
-                {role}
-              </motion.span>
-            </AnimatePresence>
+            <span key={lang + role} className="role-text">{role}</span>
             <i className="caret" />
           </div>
           <motion.p className="sub" {...intro(0.7)}>{t.hero.sub}</motion.p>
