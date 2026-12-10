@@ -4,7 +4,8 @@ import { links } from '../data/content.js'
 import { Reveal, SectionHead, glowMove } from './Reveal.jsx'
 
 export const cvHref = (lang) => `${import.meta.env.BASE_URL}cv/CV_David_Bazare_${lang === 'fr' ? 'FR' : 'EN'}.pdf`
-const FORM_ID = import.meta.env.VITE_FORMSPREE_ID
+// Formulaire Formspree « Portfolio » (identifiant public, visible dans le site) ; VITE_FORMSPREE_ID le remplace
+const FORM_ID = import.meta.env.VITE_FORMSPREE_ID || 'meakedyz'
 
 export default function Contact() {
   const { t, lang } = useLang()

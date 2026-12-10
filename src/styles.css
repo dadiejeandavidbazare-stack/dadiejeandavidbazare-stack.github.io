@@ -157,6 +157,7 @@ html.has-cursor .cursor-dot,html.has-cursor .cursor-ring{opacity:1}
 .proj{display:flex;flex-direction:column;text-align:left;width:100%;transition:transform .2s ease-out,border-color .35s;will-change:transform}
 .cover{position:relative;aspect-ratio:16/10;overflow:hidden;border-bottom:1px solid var(--line);background:#050914}
 .cover img,.cover svg,.modal-cover img,.modal-cover svg{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+.cover img,.modal-cover img{object-position:top}
 .proj:hover .cover>*{transform:scale(1.06)}
 .lock{position:absolute;right:.8rem;top:.8rem;padding:.15rem .6rem;border-radius:99px;font-size:.64rem;background:rgba(2,3,10,.8);border:1px solid var(--line);color:var(--mut)}
 .proj-body{padding:1.4rem 1.5rem 1.5rem;display:flex;flex-direction:column;gap:.5rem;flex:1}
@@ -208,6 +209,8 @@ html.has-cursor .cursor-dot,html.has-cursor .cursor-ring{opacity:1}
   .stack-stage{height:clamp(360px,52vh,460px)}
 }
 @media (max-width:560px){.grid-4{grid-template-columns:1fr}.cta-row .btn{flex:1 1 100%;justify-content:center}.scroll-hint{display:none}}
+/* écrans peu hauts : l'indice « Défiler » chevauchait les boutons */
+@media (max-height:760px){.scroll-hint{display:none}}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}

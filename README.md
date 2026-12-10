@@ -12,7 +12,7 @@ npm run check      # vérifie la présence des CV PDF avant déploiement
 ## À fournir avant mise en ligne
 - `public/cv/CV_David_Bazare_FR.pdf` et `public/cv/CV_David_Bazare_EN.pdf`
 - Visuels RelanceCash : déposer les PNG/JPG dans `source-images/` (ex. `relancecash.png`), lancer `npm run images`, puis mettre `image: '/img/relancecash.webp'` dans `src/data/projects.js`.
-- Formspree : définir `VITE_FORMSPREE_ID` (fichier `.env` en local ; *Settings → Variables → Actions* sur GitHub). Sans identifiant, le formulaire ouvre un `mailto:`.
+- Formspree : l'identifiant du formulaire « Portfolio » est dans `src/components/Contact.jsx` (`VITE_FORMSPREE_ID` permet de le remplacer). Si l'envoi échoue, un lien `mailto:` s'affiche.
 
 ## Ajouter un projet
 1. Copier un bloc dans `src/data/projects.js` (id, textes `fr` / `en`, `stack`, `image`, `link`).

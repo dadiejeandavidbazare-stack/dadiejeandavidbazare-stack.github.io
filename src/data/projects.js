@@ -7,10 +7,10 @@
 export const projects = [
   {
     id: 'relancecash',
-    image: null, // ← '/img/relancecash.webp' une fois les visuels fournis
+    image: '/img/relancecash.webp',
     imageAlt: { fr: 'Capture de l’interface RelanceCash', en: 'RelanceCash interface screenshot' },
     link: null,
-    stack: ['Python', 'FastAPI', 'PostgreSQL', 'Docker'],
+    stack: ['Next.js', 'TypeScript', 'Supabase', 'PostgreSQL'],
     fr: {
       title: 'RelanceCash',
       tag: 'SaaS · facturation',

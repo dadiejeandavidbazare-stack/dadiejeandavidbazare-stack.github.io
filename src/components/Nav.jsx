@@ -13,7 +13,8 @@ export default function Nav() {
 
   useEffect(() => {
     const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setActive(e.target.id)), { rootMargin: '-45% 0px -50% 0px' })
-    ids.forEach((id) => { const el = document.getElementById(id); el && io.observe(el) })
+    // « top » (accueil) est observé aussi, pour ne rien surligner une fois remonté
+    ;['top', ...ids].forEach((id) => { const el = document.getElementById(id); el && io.observe(el) })
     return () => io.disconnect()
   }, [])
   useEffect(() => { document.body.style.overflow = open ? 'hidden' : '' }, [open])
