@@ -111,8 +111,10 @@ function build(count) {
       x = Math.cos(a) * r + j(); y = j() * 0.35; z = Math.sin(a) * r + j()
     }
     gal.set([x, y, z], i * 3); rnd[i] = Math.random(); rad[i] = Math.min(1, Math.hypot(x, y, z) / R)
-    const sy = 1 - (i / count) * 2, sr = Math.sqrt(1 - sy * sy), rr = i % 5 === 0 ? Math.random() * 1.5 : 1.75
-    sph.set([Math.cos(golden * i) * sr * rr, sy * rr, Math.sin(golden * i) * sr * rr], i * 3)
+    // rang mélangé : si l'on n'affiche qu'une partie des points, la sphère reste complète (moins dense)
+    const k = (i * 7919) % count
+    const sy = 1 - (k / count) * 2, sr = Math.sqrt(1 - sy * sy), rr = i % 5 === 0 ? Math.random() * 1.5 : 1.75
+    sph.set([Math.cos(golden * k) * sr * rr, sy * rr, Math.sin(golden * k) * sr * rr], i * 3)
     const lane = i % 46, la = lane * 2.4, lr = 1.4 + (lane % 7) * 0.85
     flux.set([Math.cos(la) * lr + (Math.random() - 0.5) * 0.12, Math.sin(la) * lr * 0.7 + (Math.random() - 0.5) * 0.12, Math.random()], i * 3)
     const ct = 2 * Math.PI * Math.random(), cp = Math.acos(2 * Math.random() - 1), cr = 4 + Math.random() * 13
@@ -179,7 +181,8 @@ export default function Particles({ points }) {
     // derrière la pile de projets, les fiches cachent la scène : moins de points à dessiner
     const pr = store.boxes.projects
     const covered = pr && store.y > pr.top - store.vh * 0.4 && store.y < pr.top + pr.height - store.vh * 0.6
-    points.current.geometry.setDrawRange(0, Math.floor(count * (store.quality >= 3 ? 0.6 : 1) * (covered ? 0.35 : 1)))
+    const most = env.modest && !light ? Math.min(count, 13000) : count // thème sombre, machine modeste
+    points.current.geometry.setDrawRange(0, Math.floor(most * (store.quality >= 3 ? 0.6 : 1) * (covered ? 0.35 : 1)))
     u.uTime.value = t
     u.uSpin.value = store.y * 0.0007
     // après l'accueil, le texte reste dégagé

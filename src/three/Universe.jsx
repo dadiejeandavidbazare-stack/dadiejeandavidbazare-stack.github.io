@@ -105,7 +105,8 @@ function Pipeline({ points }) {
   const { gl, scene, camera, size, setDpr } = useThree()
   const light = useTheme() === 'light'
   const post = useMemo(() => {
-    if (env.mode !== 'full') return null
+    // machine modeste : rendu direct, sans halo lumineux ni effets de finition
+    if (env.mode !== 'full' || env.modest) return null
     const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType })
     const composer = new EffectComposer(gl, target)
     composer.addPass(new RenderPass(scene, camera))

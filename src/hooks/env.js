@@ -11,6 +11,16 @@ function hasWebGL() {
   } catch { return false }
 }
 
+// Puce graphique intégrée d'entrée de gamme ou rendu logiciel (nom donné par le navigateur).
+function basicGpu() {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl')
+    const info = gl.getExtension('WEBGL_debug_renderer_info')
+    const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER))
+    return /Intel[^,]*U?HD Graphics|SwiftShader|llvmpipe|Basic Render/i.test(name)
+  } catch { return false }
+}
+
 export function detectEnv() {
   const params = new URLSearchParams(location.search)
   const q = params.get('q')
@@ -23,7 +33,9 @@ export function detectEnv() {
   const mode = reduce ? 'flat' : small ? 'lite' : 'full'
   // budget de particules selon la machine
   const particles = mode === 'full' && tier === 'high' ? (cores >= 8 && mem >= 8 ? 20000 : 13000) : 5500
-  return { tier, reduce, small, mode, particles }
+  // ordinateur modeste : en thème sombre, galaxie allégée (voir three/) ; ?q=high force le rendu complet
+  const modest = mode === 'full' && q !== 'high' && (weak || basicGpu())
+  return { tier, reduce, small, mode, particles, modest }
 }
 
 export const env = typeof window !== 'undefined' ? detectEnv() : { tier: 'off', reduce: false, small: false, mode: 'flat', particles: 0 }
