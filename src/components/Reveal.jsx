@@ -1,7 +1,9 @@
 import { motion } from 'framer-motion'
 import Split from './Split.jsx'
+import { env } from '../hooks/env.js'
 
 export const Reveal = ({ children, delay = 0, y = 28, className, as = 'div', ...rest }) => {
+  if (env.reduce) { const Tag = as; return <Tag className={className} {...rest}>{children}</Tag> }
   const M = motion[as]
   return (
     <M className={className} initial={{ opacity: 0, y }} whileInView={{ opacity: 1, y: 0 }}

@@ -1,8 +1,8 @@
-// Indicateur de section 01 → 06 sur le bord droit.
+// Indicateur de section 01 → 05 sur le bord droit.
 import { useEffect, useState } from 'react'
 import { useLang } from '../hooks/lang.jsx'
 
-const SECTIONS = [['about', '01'], ['what', '02'], ['exp', '03'], ['projects', '04'], ['freelance', '05'], ['contact', '06']]
+const SECTIONS = [['about', '01'], ['stack', '02'], ['projects', '03'], ['method', '04'], ['contact', '05']]
 
 export default function Hud() {
   const { t } = useLang()
@@ -24,7 +24,7 @@ export default function Hud() {
           <li key={id}><a href={'#' + id} className={k === i ? 'on' : ''} aria-current={k === i ? 'true' : undefined}><span className="sr-only">{n} {t.nav[id]}</span><i /></a></li>
         ))}
       </ol>
-      <span aria-hidden="true">06</span>
+      <span aria-hidden="true">05</span>
     </aside>
   )
 }

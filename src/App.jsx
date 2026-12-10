@@ -9,7 +9,7 @@ import Cursor from './components/Cursor.jsx'
 import Nav from './components/Nav.jsx'
 import Hud from './components/Hud.jsx'
 import Hero from './components/Hero.jsx'
-import { About, What, Stack, Experience, Freelance } from './components/Sections.jsx'
+import { About, Skills, Method } from './components/Sections.jsx'
 import Projects from './components/Projects.jsx'
 import Contact, { Footer } from './components/Contact.jsx'
 
@@ -32,11 +32,9 @@ function Site() {
       <main>
         <Hero ready={ready} />
         <About />
-        <What />
-        <Stack />
-        <Experience />
+        <Skills />
         <Projects />
-        <Freelance />
+        <Method />
         <Contact />
       </main>
       <Footer />

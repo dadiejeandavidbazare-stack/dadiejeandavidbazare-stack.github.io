@@ -1,10 +1,9 @@
 import { useLang } from '../hooks/lang.jsx'
 import { rings } from '../data/stack.js'
 import { store } from '../fx/journey.js'
-import { env } from '../hooks/env.js'
-import { Reveal, SectionHead, glowMove } from './Reveal.jsx'
+import { SectionHead, glowMove } from './Reveal.jsx'
 
-// À propos : les particules forment « DB » à côté du texte
+// Chapitre 1 : les particules forment « DB » à côté du texte
 export function About() {
   const { t } = useLang()
   return (
@@ -27,42 +26,20 @@ export function About() {
   )
 }
 
-export function What() {
-  const { t } = useLang()
-  return (
-    <section id="what" data-zone="what" className="sec">
-      <div className="wrap">
-        <SectionHead num="02" label={t.what.label} title={t.what.title} />
-        <div className="grid-3">
-          {t.what.items.map((it, i) => (
-            <Reveal key={it.t} delay={i * 0.1}>
-              <article className="card pillar" onPointerMove={glowMove}>
-                <span className="mono idx">0{i + 1}</span>
-                <h3>{it.t}</h3>
-                <p>{it.d}</p>
-                <i className="bar" />
-              </article>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-// Stack : les blocs (scène 3D) s'assemblent puis orbitent ; la liste reste accessible au clavier
-export function Stack() {
+// Chapitre 2 : les blocs (scène 3D) s'assemblent puis orbitent ; les trois domaines restent accessibles au clavier
+export function Skills() {
   const { t } = useLang()
   const hot = (v) => () => { store.stackHot = v }
   return (
-    <section id="stack" data-zone="stack" className="zone stack" aria-label={t.stack.label}>
+    <section id="stack" data-zone="stack" className="zone stack">
       <div className="pin">
         <div className="wrap stack-wrap">
-          <SectionHead label={t.stack.label} title={t.stack.title} />
+          <SectionHead num="02" label={t.stack.label} title={t.stack.title} />
           <div className="stack-lists">
             {rings.map((r) => (
               <div key={r.id} className="stack-group" style={{ '--cd': r.color, '--cl': r.light }} data-step>
-                <p className="mono"><i />{t.stack.rings[r.id]}</p>
+                <h3><i />{t.stack.pillars[r.id].t}</h3>
+                <p>{t.stack.pillars[r.id].d}</p>
                 <ul>
                   {r.items.map((s) => (
                     <li key={s}><button type="button" className="chip" onPointerEnter={hot(s)} onPointerLeave={hot(null)} onFocus={hot(s)} onBlur={hot(null)}>{s}</button></li>
@@ -77,57 +54,30 @@ export function Stack() {
   )
 }
 
-// Expérience : la caméra traverse un tunnel, les points clés arrivent un par un
-export function Experience() {
+// Chapitre 4 : l'expérience et les principes de travail
+export function Method() {
   const { t } = useLang()
-  const work = t.exp.items.filter((i) => i.kind === 'work'), edu = t.exp.items.filter((i) => i.kind === 'edu')
+  const m = t.method
   return (
-    <section id="exp" data-zone="exp" className="zone exp">
-      <div className="pin">
-        <div className="wrap exp-wrap">
-          <SectionHead num="03" label={t.exp.label} title={t.exp.title} />
-          {work.map((it) => (
-            <article key={it.title} className="card exp-card">
-              <header data-step>
-                <p className="mono exp-date">{it.date} · {t.exp.work}</p>
-                <h3>{it.title}</h3>
-                <p className="org">{it.org}</p>
-              </header>
-              <ul>{it.lines.map((l) => <li key={l} data-step>{l}</li>)}</ul>
-              {it.note && <p className="note mono" data-step>{it.note}</p>}
-            </article>
-          ))}
-          {edu.map((it) => (
-            <article key={it.title} className="card edu-card" data-step>
-              <p className="mono exp-date">{t.exp.edu} · {it.date}</p>
-              <h3>{it.title}</h3>
-              <p className="org">{it.org}</p>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-export function Freelance() {
-  const { t } = useLang()
-  return (
-    <section id="freelance" data-zone="freelance" className="sec">
+    <section id="method" data-zone="method" className="sec method">
       <div className="wrap">
-        <SectionHead num="05" label={t.freelance.label} title={t.freelance.title} />
-        <Reveal><p className="lead narrow">{t.freelance.lead}</p></Reveal>
-        <div className="grid-4">
-          {t.freelance.items.map((it, i) => (
-            <Reveal key={it.t} delay={env.mode === 'flat' ? 0 : i * 0.08}>
-              <article className="card svc" onPointerMove={glowMove}>
-                <span className="svc-ico mono" aria-hidden="true">{['{ }', '▦', '</>', '↻'][i]}</span>
-                <h3>{it.t}</h3><p>{it.d}</p>
+        <SectionHead num="04" label={m.label} title={m.title} />
+        <div className="method-grid">
+          <article className="card exp-card" data-step onPointerMove={glowMove}>
+            <p className="mono exp-date">{m.job.date} · {m.work}</p>
+            <h3>{m.job.title}</h3>
+            <p className="org">{m.job.org}</p>
+            <ul>{m.job.lines.map((l) => <li key={l}>{l}</li>)}</ul>
+          </article>
+          <div className="principles">
+            {m.principles.map((p) => (
+              <article className="card principle" key={p.t} data-step onPointerMove={glowMove}>
+                <h3>{p.t}</h3>
+                <p>{p.d}</p>
               </article>
-            </Reveal>
-          ))}
+            ))}
+          </div>
         </div>
-        <Reveal className="center" delay={0.2}><a className="btn primary big" href="#contact">{t.freelance.cta}<span aria-hidden>→</span></a></Reveal>
       </div>
     </section>
   )

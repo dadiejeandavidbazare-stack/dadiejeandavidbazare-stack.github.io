@@ -5,7 +5,7 @@ import { setSound } from '../fx/sound.js'
 import { useTheme, toggleTheme } from '../hooks/theme.js'
 import { pauseScroll, resumeScroll } from '../fx/smooth.js'
 
-const ids = ['about', 'what', 'exp', 'projects', 'freelance', 'contact']
+const ids = ['about', 'stack', 'projects', 'method', 'contact']
 
 export default function Nav() {
   const { t, lang, toggle } = useLang()

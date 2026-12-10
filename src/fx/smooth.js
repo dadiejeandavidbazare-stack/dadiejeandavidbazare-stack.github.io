@@ -9,7 +9,7 @@ gsap.registerPlugin(ScrollTrigger)
 
 let lenis = null
 // point d'arrivée de chaque section (progression dans la zone) pour la navigation
-const ARRIVE = { about: 0.5, stack: 0.62, exp: 0.93, projects: 0 }
+const ARRIVE = { about: 0.5, stack: 0.7 }
 
 export function scrollToId(id, immediate = false) {
   const el = document.getElementById(id)

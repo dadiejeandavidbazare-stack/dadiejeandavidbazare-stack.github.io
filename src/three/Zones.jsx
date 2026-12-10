@@ -75,7 +75,8 @@ export function StackBlocks() {
   const v = useMemo(() => new THREE.Vector3(), [])
 
   useFrame(({ clock, camera }) => {
-    const visible = nearZ(camera, -36, -96)
+    // écran étroit : la structure passerait derrière le titre, on ne l'affiche pas
+    const visible = size.width > 820 && nearZ(camera, -36, -96)
     root.current.visible = visible
     if (!visible) return
     const t = clock.elapsedTime, p = progress('stack'), wide = size.width > 900

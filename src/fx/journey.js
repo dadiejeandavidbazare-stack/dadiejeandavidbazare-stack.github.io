@@ -23,6 +23,8 @@ export function measure() {
 export function progress(id, y = store.y) {
   const b = store.boxes[id]
   if (!b) return 0
+  // section non épinglée (mobile) : progression pendant qu'elle traverse l'écran
+  if (b.height <= store.vh * 1.2) return clamp((y - (b.top - store.vh * 0.5)) / Math.max(1, b.height))
   return clamp((y - b.top) / Math.max(1, b.height - store.vh))
 }
 // approche 0→1 : de l'instant où la zone entre par le bas jusqu'à ce qu'elle touche le haut

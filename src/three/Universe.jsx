@@ -20,14 +20,11 @@ const PATH = [
   ['about', 0.4, [0, 0, -22], [0, 0, -30]],
   ['about', 0.74, [0, 0, -22.6], [0, 0, -30]],
   ['about', 1, [1.5, 0.6, -29], [0, 0, -46]],
-  ['what', 0.5, [4, 1.4, -39], [0, 0, -58]],
   ['stack', 0, [0, 0.8, -49], [0, 0, -62]],
   ['stack', 1, [0, 0.3, -51.5], [0, 0, -62]],
-  ['exp', 0, [0, 0, -69], [0, 0, -88]],
-  ['exp', 1, [0, 0, -116], [0, 0, -136]],
-  ['projects', 0, [-4, 0, -129], [-3, 0, -143]],
-  ['projects', 1, [4, 0, -129], [3, 0, -143]],
-  ['freelance', 0.5, [0, 2.5, -141], [0, 0, -162]],
+  ['projects', 0.2, [-4, 0, -129], [-3, 0, -143]],
+  ['projects', 0.8, [4, 0, -129], [3, 0, -143]],
+  ['method', 0.5, [0, 2.5, -141], [0, 0, -162]],
   ['contact', 1, [44, 25, 17], [-3, -4, -56]],
 ]
 
@@ -55,7 +52,7 @@ function Rig() {
     // points d'ancrage résolus en pixels de défilement
     const keys = []
     for (const [zone, at, pos, look] of PATH) {
-      const y = zone === 'contact' ? (store.boxes.contact ? store.boxes.contact.top : null) : zone === 'what' || zone === 'freelance'
+      const y = zone === 'contact' ? (store.boxes.contact ? store.boxes.contact.top : null) : zone === 'projects' || zone === 'method'
         ? (store.boxes[zone] ? store.boxes[zone].top + store.boxes[zone].height * at - store.vh * 0.5 : null)
         : anchorY(zone, at)
       if (y != null) keys.push({ y, pos, look })

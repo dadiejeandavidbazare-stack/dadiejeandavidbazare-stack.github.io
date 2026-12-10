@@ -33,7 +33,7 @@ export default function Contact() {
   return (
     <section id="contact" data-zone="contact" className="sec contact-sec">
       <div className="wrap">
-        <SectionHead num="06" label={t.contact.label} title={t.contact.title} />
+        <SectionHead num="05" label={t.contact.label} title={t.contact.title} />
         <div className="grid-2 contact-grid">
           <Reveal>
             <p className="lead">{t.contact.lead}</p>
