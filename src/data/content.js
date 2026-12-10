@@ -14,7 +14,7 @@ export const content = {
       title: 'David BAZARE — Data Engineer & Développeur web | Portfolio',
       description: 'Portfolio de David BAZARE : élève ingénieur Big Data (Université Euromed de Fès, EIDIA), Data Engineering, backend FastAPI, IA et sites web sur mesure en freelance.',
     },
-    nav: { about: 'À propos', what: 'Expertise', exp: 'Parcours', projects: 'Projets', freelance: 'Freelance', contact: 'Contact', menu: 'Menu', lang: 'Changer de langue' },
+    nav: { about: 'À propos', what: 'Expertise', exp: 'Parcours', projects: 'Projets', freelance: 'Freelance', contact: 'Contact', menu: 'Menu', lang: 'Changer de langue', toDark: 'Passer en mode sombre', toLight: 'Passer en mode clair' },
     hero: {
       kicker: '// portfolio · univers de données',
       hello: 'Bonjour, je suis',
@@ -117,7 +117,7 @@ export const content = {
       title: 'David BAZARE — Data Engineer & Web Developer | Portfolio',
       description: 'Portfolio of David BAZARE: Big Data engineering student (Euromed University of Fez, EIDIA), Data Engineering, FastAPI backends, AI and custom freelance websites.',
     },
-    nav: { about: 'About', what: 'Expertise', exp: 'Journey', projects: 'Projects', freelance: 'Freelance', contact: 'Contact', menu: 'Menu', lang: 'Switch language' },
+    nav: { about: 'About', what: 'Expertise', exp: 'Journey', projects: 'Projects', freelance: 'Freelance', contact: 'Contact', menu: 'Menu', lang: 'Switch language', toDark: 'Switch to dark mode', toLight: 'Switch to light mode' },
     hero: {
       kicker: '// portfolio · data universe',
       hello: 'Hi, I’m',

@@ -7,6 +7,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js'
 import { env } from '../hooks/env.js'
+import { useTheme, getTheme } from '../hooks/theme.js'
 import { store, progress, enter, anchorY, smooth } from '../fx/journey.js'
 import Particles from './Particles.jsx'
 import { Stars, StackBlocks, Tunnel, ProjectsField } from './Zones.jsx'
@@ -31,12 +32,18 @@ const PATH = [
 ]
 
 function Rig() {
-  const { camera, scene, size } = useThree()
+  const { camera, scene, size, gl } = useThree()
+  const light = useTheme() === 'light'
+  useEffect(() => {
+    // fond clair : canvas transparent, le décor CSS (dégradé, grille) reste visible derrière
+    const bg = light ? '#f5f7fb' : '#02030a'
+    scene.fog = new THREE.FogExp2(bg, 0.03)
+    gl.setClearColor(bg, light ? 0 : 1)
+  }, [light, scene, gl])
   const tmp = useMemo(() => ({ p: new THREE.Vector3(), l: new THREE.Vector3(), a: new THREE.Vector3(), b: new THREE.Vector3(), look: new THREE.Vector3(0, 0, 0), dir: new THREE.Vector3() }), [])
   const state = useRef({ focus: 0, init: false })
   const mouse = useRef({ x: 0, y: 0 })
   useEffect(() => {
-    scene.fog = new THREE.FogExp2('#02030a', 0.03)
     if (env.mode !== 'full') return
     const mv = (e) => { mouse.current.x = e.clientX / innerWidth - 0.5; mouse.current.y = e.clientY / innerHeight - 0.5 }
     window.addEventListener('pointermove', mv, { passive: true })
@@ -76,7 +83,8 @@ function Rig() {
     camera.position.lerp(tmp.p, k)
     tmp.look.lerp(tmp.l, k)
     camera.lookAt(tmp.look)
-    scene.fog.density = 0.03 - 0.025 * last
+    store.focusDist = camera.position.distanceTo(tmp.look)
+    if (scene.fog) scene.fog.density = 0.03 - 0.025 * last
   })
   return null
 }
@@ -98,6 +106,7 @@ const FINAL = {
 // Post-traitement léger + qualité adaptative si la machine n'arrive pas à suivre
 function Pipeline({ points }) {
   const { gl, scene, camera, size, setDpr } = useThree()
+  const light = useTheme() === 'light'
   const post = useMemo(() => {
     if (env.mode !== 'full') return null
     const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType })
@@ -140,7 +149,7 @@ function Pipeline({ points }) {
         p.t = 0; p.n = 0
       }
     }
-    if (post) {
+    if (post && !light) { // le halo est sans effet sur fond clair : rendu direct
       // aberration chromatique uniquement pendant les transitions (caméra rapide, ouverture d'étude de cas)
       const speed = Math.abs(camera.position.z - p.z) / Math.max(dt, 0.001)
       const want = Math.min(1, Math.max(0, speed - 6) / 40) * 0.012 + Math.abs((store.focus ? 1 : 0) - p.focus) * 0.016
@@ -166,8 +175,7 @@ export default function Universe() {
       legacy linear flat
       dpr={full ? [1, 1.25] : [1, 1.25]}
       camera={{ position: [0, 0, 8], fov: 55, near: 0.1, far: 400 }}
-      gl={{ antialias: false, alpha: false, powerPreference: 'high-performance' }}
-      onCreated={({ gl }) => gl.setClearColor('#02030a', 1)}
+      gl={{ antialias: getTheme() === 'light', alpha: true, powerPreference: 'high-performance' }}
       style={{ position: 'fixed', inset: 0, height: '100lvh', pointerEvents: 'none' }}
       aria-hidden="true"
     >

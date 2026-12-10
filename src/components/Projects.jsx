@@ -22,10 +22,10 @@ function Cover({ id, title }) {
         <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#06b6d4" /><stop offset=".55" stopColor="#1d4ed8" /><stop offset="1" stopColor="#7c3aed" /></linearGradient>
         <radialGradient id={gid + 'r'} cx=".7" cy=".3" r=".8"><stop stopColor="#1d4ed8" stopOpacity=".35" /><stop offset="1" stopOpacity="0" /></radialGradient>
       </defs>
-      <rect width="400" height="250" fill="#050914" /><rect width="400" height="250" fill={`url(#${gid}r)`} />
+      <rect width="400" height="250" className="cover-bg" /><rect width="400" height="250" fill={`url(#${gid}r)`} />
       {pts.map((a, i) => pts.slice(i + 1).map((b, j) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 85 && <line key={i + '-' + j} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={`url(#${gid})`} strokeOpacity=".5" />))}
       {pts.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={1.5 + p[2] * 3.5} fill={`url(#${gid})`} />)}
-      <text x="20" y="232" fill="#fff" fillOpacity=".12" fontFamily="Poppins, sans-serif" fontWeight="700" fontSize="46">{title.split(' ')[0]}</text>
+      <text x="20" y="232" className="cover-title" fontFamily="Poppins, sans-serif" fontWeight="700" fontSize="46">{title.split(' ')[0]}</text>
     </svg>
   )
 }

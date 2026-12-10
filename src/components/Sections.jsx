@@ -61,7 +61,7 @@ export function Stack() {
           <SectionHead label={t.stack.label} title={t.stack.title} />
           <div className="stack-lists">
             {rings.map((r) => (
-              <div key={r.id} className="stack-group" style={{ '--c': r.color }} data-step>
+              <div key={r.id} className="stack-group" style={{ '--cd': r.color, '--cl': r.light }} data-step>
                 <p className="mono"><i />{t.stack.rings[r.id]}</p>
                 <ul>
                   {r.items.map((s) => (
