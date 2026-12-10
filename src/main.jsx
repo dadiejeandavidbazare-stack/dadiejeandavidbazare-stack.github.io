@@ -4,6 +4,7 @@ import '@fontsource/poppins/latin-700.css'
 import '@fontsource-variable/inter/wght.css'
 import '@fontsource/jetbrains-mono/latin-400.css'
 import '@fontsource/jetbrains-mono/latin-500.css'
+import 'lenis/dist/lenis.css'
 import './styles.css'
 import App from './App.jsx'
 

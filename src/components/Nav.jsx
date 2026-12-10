@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { motion, useScroll, useSpring } from 'framer-motion'
 import { useLang } from '../hooks/lang.jsx'
+import { setSound } from '../fx/sound.js'
+import { pauseScroll, resumeScroll } from '../fx/smooth.js'
 
 const ids = ['about', 'what', 'exp', 'projects', 'freelance', 'contact']
 
@@ -8,6 +10,8 @@ export default function Nav() {
   const { t, lang, toggle } = useLang()
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState('')
+  const [sound, setOn] = useState(false) // désactivé par défaut
+  const toggleSound = () => { setSound(!sound); setOn(!sound) }
   const { scrollYProgress } = useScroll()
   const sx = useSpring(scrollYProgress, { stiffness: 120, damping: 28 })
 
@@ -17,7 +21,7 @@ export default function Nav() {
     ;['top', ...ids].forEach((id) => { const el = document.getElementById(id); el && io.observe(el) })
     return () => io.disconnect()
   }, [])
-  useEffect(() => { document.body.style.overflow = open ? 'hidden' : '' }, [open])
+  useEffect(() => { if (open) pauseScroll(); else resumeScroll() }, [open])
 
   return (
     <header className="nav">
@@ -31,6 +35,7 @@ export default function Nav() {
         ))}
       </nav>
       <div className="nav-right">
+        <button type="button" className={'sound' + (sound ? ' on' : '')} onClick={toggleSound} aria-pressed={sound} aria-label={t.contact.soundOn} title={t.contact.soundOn}><i /><i /><i /><i /></button>
         <button className="lang" onClick={toggle} aria-label={t.nav.lang} title={t.nav.lang}>
           <span className={lang === 'fr' ? 'on' : ''}>FR</span><i /><span className={lang === 'en' ? 'on' : ''}>EN</span>
         </button>

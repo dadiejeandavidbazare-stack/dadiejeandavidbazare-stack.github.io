@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion'
+import Split from './Split.jsx'
 
 export const Reveal = ({ children, delay = 0, y = 28, className, as = 'div', ...rest }) => {
   const M = motion[as]
@@ -10,13 +11,14 @@ export const Reveal = ({ children, delay = 0, y = 28, className, as = 'div', ...
   )
 }
 
+// En-tête de section : le titre se révèle lettre par lettre au rythme du défilement (voir useScrubText)
 export function SectionHead({ num, label, title }) {
   return (
-    <Reveal className="sec-head">
+    <div className="sec-head" data-reveal>
       {num && <div className="sec-num"><span className="mono">{num}</span><i /></div>}
       <p className="mono label">{label}</p>
-      <h2>{title}</h2>
-    </Reveal>
+      <h2><Split text={title} /></h2>
+    </div>
   )
 }
 

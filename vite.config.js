@@ -13,6 +13,7 @@ export default defineConfig({
         manualChunks(id) {
           if (id.includes('node_modules/three/') ) return 'three'
           if (id.includes('@react-three')) return 'r3f'
+          if (id.includes('node_modules/gsap') || id.includes('node_modules/lenis')) return 'scroll'
           if (id.includes('framer-motion') || id.includes('motion-dom') || id.includes('motion-utils')) return 'motion'
         },
       },

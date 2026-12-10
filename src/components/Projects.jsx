@@ -1,8 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useLang } from '../hooks/lang.jsx'
 import { projects } from '../data/projects.js'
-import { Reveal, SectionHead, glowMove } from './Reveal.jsx'
+import { env } from '../hooks/env.js'
+import { store, clamp } from '../fx/journey.js'
+import { gsap, ScrollTrigger, pauseScroll, resumeScroll } from '../fx/smooth.js'
+import { SectionHead, glowMove } from './Reveal.jsx'
 
 // Couverture « data art » générée (déterministe) quand aucun visuel n'est fourni
 function Cover({ id, title }) {
@@ -26,19 +30,21 @@ function Cover({ id, title }) {
   )
 }
 
-function Card({ p, onOpen, t }) {
-  const ref = useRef()
+function Card({ p, i, onOpen, onFocus, t }) {
   const tilt = (e) => {
+    if (env.mode !== 'full') return
     glowMove(e)
-    const r = e.currentTarget.getBoundingClientRect()
+    const el = e.currentTarget, r = el.getBoundingClientRect()
     const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5
-    ref.current.style.transform = `perspective(900px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg)`
+    el.style.setProperty('--rx', `${(-y * 6).toFixed(2)}deg`); el.style.setProperty('--ry', `${(x * 8).toFixed(2)}deg`)
+    el.style.setProperty('--px', `${(-x * 14).toFixed(1)}px`); el.style.setProperty('--py', `${(-y * 10).toFixed(1)}px`)
   }
+  const reset = (e) => ['--rx', '--ry', '--px', '--py'].forEach((k) => e.currentTarget.style.removeProperty(k))
   const d = p[t.lang]
   return (
-    <button ref={ref} className="card proj" onPointerMove={tilt} onPointerLeave={() => (ref.current.style.transform = '')} onClick={() => onOpen(p)} aria-haspopup="dialog">
+    <button className="card proj" data-cursor={t.projects.cursor} onPointerMove={tilt} onPointerLeave={reset} onClick={() => onOpen(p)} onFocus={(e) => onFocus(e, i)} aria-haspopup="dialog">
       <div className="cover">
-        {p.image ? <img src={p.image} alt={p.imageAlt?.[t.lang] || ''} loading="lazy" decoding="async" width="800" height="500" /> : <Cover id={p.id} title={d.title} />}
+        <div className="cover-in">{p.image ? <img src={p.image} alt={p.imageAlt?.[t.lang] || ''} decoding="async" width="800" height="500" /> : <Cover id={p.id} title={d.title} />}</div>
         {p.confidential && <span className="lock mono">internal</span>}
       </div>
       <div className="proj-body">
@@ -60,15 +66,23 @@ function Modal({ p, onClose, t }) {
     ref.current?.focus()
     const key = (e) => { if (e.key === 'Escape') onClose() }
     document.addEventListener('keydown', key)
-    document.body.style.overflow = 'hidden'
-    return () => { document.removeEventListener('keydown', key); document.body.style.overflow = ''; prev?.focus?.() }
+    pauseScroll(); store.focus = 1 // la caméra avance vers le panneau
+    const trap = (e) => { // le focus reste dans la boîte de dialogue
+      if (e.key !== 'Tab') return
+      const f = [...ref.current.querySelectorAll('button,a[href]')]
+      const first = f[0], last = f[f.length - 1]
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === ref.current)) { e.preventDefault(); last.focus() }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+    }
+    document.addEventListener('keydown', trap)
+    return () => { document.removeEventListener('keydown', key); document.removeEventListener('keydown', trap); resumeScroll(); store.focus = 0; prev?.focus?.({ preventScroll: true }) }
   }, [onClose])
   const rows = [['problem', d.problem], ['solution', d.solution], ['result', d.result]]
   return (
     <motion.div className="modal-back" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
-      <motion.div className="modal card" role="dialog" aria-modal="true" aria-label={d.title} tabIndex={-1} ref={ref}
-        initial={{ opacity: 0, y: 40, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 24, scale: 0.98 }}
-        transition={{ duration: 0.35, ease: [0.2, 0.7, 0.2, 1] }} onClick={(e) => e.stopPropagation()}>
+      <motion.div className="modal card" data-lenis-prevent role="dialog" aria-modal="true" aria-label={d.title} tabIndex={-1} ref={ref}
+        initial={{ opacity: 0, scale: 0.72, rotateX: 14, y: 60, transformPerspective: 1200 }} animate={{ opacity: 1, scale: 1, rotateX: 0, y: 0, transformPerspective: 1200 }} exit={{ opacity: 0, scale: 0.88, y: 30 }}
+        transition={{ duration: 0.55, ease: [0.2, 0.7, 0.2, 1] }} onClick={(e) => e.stopPropagation()}>
         <button className="modal-x" onClick={onClose} aria-label={t.projects.close}>×</button>
         <div className="modal-cover">{p.image ? <img src={p.image} alt={p.imageAlt?.[t.lang] || ''} decoding="async" /> : <Cover id={p.id} title={d.title} />}</div>
         <div className="modal-body">
@@ -87,17 +101,55 @@ function Modal({ p, onClose, t }) {
 export default function Projects() {
   const { t, lang } = useLang()
   const [open, setOpen] = useState(null)
+  const close = useCallback(() => setOpen(null), [])
+  const section = useRef(), track = useRef(), dist = useRef(0)
   const tt = { ...t, lang }
+  const horizontal = env.mode === 'full'
+
+  // défilement vertical → déplacement horizontal des panneaux, avec profondeur
+  useEffect(() => {
+    if (!horizontal) return
+    const sec = section.current, tr = track.current
+    const slots = [...tr.children]
+    const place = (p) => {
+      const x = -dist.current * p
+      gsap.set(tr, { x })
+      slots.forEach((s) => {
+        const off = clamp((s.offsetLeft + s.offsetWidth / 2 + x - innerWidth / 2) / (innerWidth * 0.6), -1.2, 1.2)
+        s.style.transform = `perspective(1400px) rotateY(${(-off * 16).toFixed(2)}deg) translateZ(${(-Math.abs(off) * 90).toFixed(1)}px)`
+      })
+    }
+    const size = () => {
+      dist.current = Math.max(0, tr.scrollWidth - sec.clientWidth)
+      sec.style.height = `${innerHeight + dist.current * 1.1}px`
+    }
+    size()
+    const st = ScrollTrigger.create({ trigger: sec, start: 'top top', end: 'bottom bottom', onUpdate: (s) => place(s.progress), onRefreshInit: size, onRefresh: (s) => place(s.progress) })
+    ScrollTrigger.refresh()
+    return () => { st.kill(); sec.style.height = ''; gsap.set(tr, { clearProps: 'transform' }) }
+  }, [horizontal, lang])
+
+  // clavier : un panneau qui reçoit le focus est amené au centre
+  const focusCard = (e, i) => {
+    if (!horizontal || !dist.current || !e.currentTarget.matches(':focus-visible')) return
+    const s = track.current.children[i]
+    const p = clamp((s.offsetLeft + s.offsetWidth / 2 - innerWidth / 2) / dist.current)
+    const top = section.current.getBoundingClientRect().top + scrollY
+    scrollTo({ top: top + p * (section.current.offsetHeight - innerHeight), behavior: 'instant' })
+  }
+
   return (
-    <section id="projects" className="sec">
-      <div className="wrap">
-        <SectionHead num="04" label={t.projects.label} title={t.projects.title} />
-        <Reveal><p className="mono hint-line">{t.projects.hint}</p></Reveal>
-        <div className="grid-2 proj-grid">
-          {projects.map((p, i) => <Reveal key={p.id} delay={(i % 2) * 0.1}><Card p={p} t={tt} onOpen={setOpen} /></Reveal>)}
+    <section id="projects" data-zone="projects" ref={section} className={'projects ' + (horizontal ? 'zone hscroll' : 'sec')}>
+      <div className="pin">
+        <div className="wrap">
+          <SectionHead num="04" label={t.projects.label} title={t.projects.title} />
+          <p className="mono hint-line">{t.projects.hint}</p>
+        </div>
+        <div className="track" ref={track}>
+          {projects.map((p, i) => <div className="slot" key={p.id}><Card p={p} i={i} t={tt} onOpen={setOpen} onFocus={focusCard} /></div>)}
         </div>
       </div>
-      <AnimatePresence>{open && <Modal p={open} t={tt} onClose={() => setOpen(null)} />}</AnimatePresence>
+      {createPortal(<AnimatePresence>{open && <Modal p={open} t={tt} onClose={close} />}</AnimatePresence>, document.body)}
     </section>
   )
 }

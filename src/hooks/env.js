@@ -1,6 +1,6 @@
-// Détection de capacités : décide du niveau de la scène 3D.
-//  tier: 'high' | 'low' | 'off'      (off = pas de WebGL ou ?q=off)
-//  reduce: prefers-reduced-motion
+// Détection des capacités.
+//  tier : 'high' | 'low' | 'off'   (off = pas de WebGL ; forcer avec ?q=high|low|off)
+//  mode : 'full' (ordinateur) | 'lite' (mobile / machine modeste) | 'flat' (2D, sans animations liées au défilement)
 const mq = (q) => typeof matchMedia !== 'undefined' && matchMedia(q).matches
 
 function hasWebGL() {
@@ -11,21 +11,19 @@ function hasWebGL() {
 }
 
 export function detectEnv() {
-  const q = new URLSearchParams(location.search).get('q') // ?q=high|low|off pour tester
-  const reduce = mq('(prefers-reduced-motion: reduce)')
+  const params = new URLSearchParams(location.search)
+  const q = params.get('q')
+  const reduce = mq('(prefers-reduced-motion: reduce)') || params.get('motion') === 'reduce'
   const small = mq('(max-width: 820px)') || mq('(pointer: coarse)')
-  const weak = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4
+  const cores = navigator.hardwareConcurrency || 8, mem = navigator.deviceMemory || 8
+  const weak = cores <= 4 || mem <= 4
   let tier = !hasWebGL() ? 'off' : small || weak ? 'low' : 'high'
   if (q === 'high' || q === 'low' || q === 'off') tier = q
-  return { tier, reduce, small }
+  const mode = reduce || tier === 'off' ? 'flat' : tier === 'low' || small ? 'lite' : 'full'
+  // budget de particules selon la machine
+  const particles = mode === 'full' ? (cores >= 8 && mem >= 8 ? 20000 : 13000) : 5500
+  return { tier, reduce, small, mode, particles }
 }
 
-export const env = typeof window !== 'undefined' ? detectEnv() : { tier: 'off', reduce: false, small: false }
-
-// Progression de défilement partagée (lue par les scènes 3D sans re-render React)
-export const scrollState = { hero: 0 }
-if (typeof window !== 'undefined') {
-  const upd = () => { scrollState.hero = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.95))) }
-  window.addEventListener('scroll', upd, { passive: true })
-  upd()
-}
+export const env = typeof window !== 'undefined' ? detectEnv() : { tier: 'off', reduce: false, small: false, mode: 'flat', particles: 0 }
+if (typeof document !== 'undefined') document.documentElement.classList.add('mode-' + env.mode, env.mode === 'flat' ? 'no-fx' : 'fx')

@@ -1,7 +1,7 @@
+// Adresse utilisée uniquement par le lien de secours « mailto: » (jamais affichée).
+export const fallbackMail = () => atob('ZGF2aWRiYXphcmU2N0BnbWFpbC5jb20=')
+
 export const links = {
-  email: '***',
-  phone: '***',
-  phoneHref: '***',
   linkedin: 'https://www.linkedin.com/in/david-bazare',
   linkedinLabel: 'linkedin.com/in/david-bazare',
   github: 'https://github.com/dadiejeandavidbazare-stack',
@@ -12,7 +12,7 @@ export const content = {
   fr: {
     meta: {
       title: 'David BAZARE — Data Engineer & Développeur web | Portfolio',
-      description: 'Portfolio de David BAZARE : élève ingénieur Big Data (UEMF/EIDIA, Fès), Data Engineering, backend FastAPI, IA et sites web sur mesure en freelance.',
+      description: 'Portfolio de David BAZARE : élève ingénieur Big Data (Université Euromed de Fès, EIDIA), Data Engineering, backend FastAPI, IA et sites web sur mesure en freelance.',
     },
     nav: { about: 'À propos', what: 'Expertise', exp: 'Parcours', projects: 'Projets', freelance: 'Freelance', contact: 'Contact', menu: 'Menu', lang: 'Changer de langue' },
     hero: {
@@ -30,10 +30,10 @@ export const content = {
       label: '// à propos',
       title: 'Un esprit données, des systèmes qui tiennent.',
       p1: 'Élève ingénieur Big Data à l’Université Euromed de Fès (EIDIA), je suis passionné par le Data Engineering, l’IA et les systèmes distribués.',
-      p2: 'Je conçois aussi des sites web en freelance. Basé à Fès, je travaille à distance.',
+      p2: 'Je conçois aussi des sites web en freelance. Basé au Maroc · disponible à distance.',
       facts: [
-        ['// études', 'Cycle ingénieur Big Data · UEMF / EIDIA'],
-        ['// base', 'Fès, Maroc · à distance'],
+        ['// études', 'Élève ingénieur Big Data – Université Euromed de Fès (EIDIA)'],
+        ['// base', 'Basé au Maroc · disponible à distance'],
         ['// focus', 'Data Engineering · IA · systèmes distribués'],
       ],
     },
@@ -49,7 +49,6 @@ export const content = {
     stack: {
       label: '// stack technique',
       title: 'Mon univers d’outils, en orbite.',
-      hint: 'Survolez un bloc · bougez la souris pour incliner le système',
       rings: { data: 'Données & stockage', backend: 'Backend & systèmes', tools: 'Outils, IA & web' },
       fallback: 'Technologies que j’utilise',
     },
@@ -60,7 +59,7 @@ export const content = {
       edu: 'Formation',
       items: [
         {
-          kind: 'work', date: '08/07/2026 — 28/08/2026',
+          kind: 'work', date: '2026',
           title: 'Stagiaire IT', org: 'DSI de MTN Côte d’Ivoire',
           lines: [
             'Plateforme Charging Administration (gestion des identités et des accès).',
@@ -69,15 +68,14 @@ export const content = {
           ],
           note: 'Projet interne : aucune capture d’écran, aucun détail confidentiel.',
         },
-        { kind: 'edu', date: '2025 — aujourd’hui', title: 'Cycle ingénieur Big Data', org: 'UEMF / EIDIA, Fès' },
-        { kind: 'edu', date: '2023 — 2025', title: 'Génie informatique', org: 'UPF' },
-        { kind: 'edu', date: '2023', title: 'Baccalauréat D', org: 'Bingerville' },
+        { kind: 'edu', date: 'en cours', title: 'Élève ingénieur Big Data', org: 'Université Euromed de Fès (EIDIA)' },
       ],
     },
     projects: {
       label: '// projets',
       title: 'Études de cas.',
       open: 'Étude de cas',
+      cursor: 'ouvrir',
       close: 'Fermer',
       problem: 'Problème', solution: 'Solution', stack: 'Stack', result: 'Résultat',
       code: 'Voir le code',
@@ -104,8 +102,9 @@ export const content = {
       send: 'Envoyer',
       sending: 'Envoi…',
       ok: 'Merci ! Votre message est bien envoyé.',
-      err: 'Échec de l’envoi. Écrivez-moi directement par email.',
-      mailtoNote: 'Le formulaire ouvrira votre messagerie.',
+      err: 'Échec de l’envoi.',
+      errMail: 'Écrire avec ma messagerie',
+      soundOn: 'Son d’ambiance',
       subject: 'Contact depuis le portfolio',
       cvFr: 'Télécharger mon CV (FR)',
       cvEn: 'Télécharger mon CV (EN)',
@@ -116,7 +115,7 @@ export const content = {
   en: {
     meta: {
       title: 'David BAZARE — Data Engineer & Web Developer | Portfolio',
-      description: 'Portfolio of David BAZARE: Big Data engineering student (UEMF/EIDIA, Fez), Data Engineering, FastAPI backends, AI and custom freelance websites.',
+      description: 'Portfolio of David BAZARE: Big Data engineering student (Euromed University of Fez, EIDIA), Data Engineering, FastAPI backends, AI and custom freelance websites.',
     },
     nav: { about: 'About', what: 'Expertise', exp: 'Journey', projects: 'Projects', freelance: 'Freelance', contact: 'Contact', menu: 'Menu', lang: 'Switch language' },
     hero: {
@@ -134,10 +133,10 @@ export const content = {
       label: '// about',
       title: 'A data mindset, systems that hold up.',
       p1: 'A Big Data engineering student at Euromed University of Fez (EIDIA), I’m passionate about Data Engineering, AI and distributed systems.',
-      p2: 'I also design websites as a freelancer. Based in Fez, I work remotely.',
+      p2: 'I also design websites as a freelancer. Based in Morocco · available remotely.',
       facts: [
-        ['// studies', 'Big Data engineering cycle · UEMF / EIDIA'],
-        ['// base', 'Fez, Morocco · remote'],
+        ['// studies', 'Big Data engineering student – Euromed University of Fez (EIDIA)'],
+        ['// base', 'Based in Morocco · available remotely'],
         ['// focus', 'Data Engineering · AI · distributed systems'],
       ],
     },
@@ -153,7 +152,6 @@ export const content = {
     stack: {
       label: '// tech stack',
       title: 'My toolkit, in orbit.',
-      hint: 'Hover a block · move the mouse to tilt the system',
       rings: { data: 'Data & storage', backend: 'Backend & systems', tools: 'Tools, AI & web' },
       fallback: 'Technologies I use',
     },
@@ -164,7 +162,7 @@ export const content = {
       edu: 'Education',
       items: [
         {
-          kind: 'work', date: '08/07/2026 — 28/08/2026',
+          kind: 'work', date: '2026',
           title: 'IT Intern', org: 'IT Department, MTN Côte d’Ivoire',
           lines: [
             'Charging Administration platform (identity and access management).',
@@ -173,15 +171,14 @@ export const content = {
           ],
           note: 'Internal project: no screenshots, no confidential details.',
         },
-        { kind: 'edu', date: '2025 — present', title: 'Big Data Engineering cycle', org: 'UEMF / EIDIA, Fez' },
-        { kind: 'edu', date: '2023 — 2025', title: 'Computer Engineering', org: 'UPF' },
-        { kind: 'edu', date: '2023', title: 'Baccalaureate (series D)', org: 'Bingerville' },
+        { kind: 'edu', date: 'ongoing', title: 'Big Data engineering student', org: 'Euromed University of Fez (EIDIA)' },
       ],
     },
     projects: {
       label: '// projects',
       title: 'Case studies.',
       open: 'Case study',
+      cursor: 'open',
       close: 'Close',
       problem: 'Problem', solution: 'Solution', stack: 'Stack', result: 'Result',
       code: 'View code',
@@ -208,8 +205,9 @@ export const content = {
       send: 'Send',
       sending: 'Sending…',
       ok: 'Thank you! Your message has been sent.',
-      err: 'Sending failed. Please email me directly.',
-      mailtoNote: 'The form will open your email client.',
+      err: 'Sending failed.',
+      errMail: 'Write from my email app',
+      soundOn: 'Ambient sound',
       subject: 'Contact from the portfolio',
       cvFr: 'Download my CV (FR)',
       cvEn: 'Download my CV (EN)',

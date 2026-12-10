@@ -14,6 +14,10 @@ export default function Cursor() {
     const over = (e) => {
       const hot = e.target.closest?.('a,button,[data-hover],input,textarea,label,summary')
       ring.current?.classList.toggle('hot', !!hot)
+      const labelled = e.target.closest?.('[data-cursor]')
+      ring.current?.classList.toggle('labelled', !!labelled)
+      if (ring.current) ring.current.dataset.label = labelled?.dataset.cursor || ''
+      ring.current?.classList.toggle('text', !!e.target.closest?.('input,textarea'))
     }
     const loop = () => {
       rx += (x - rx) * (reduce ? 1 : 0.18); ry += (y - ry) * (reduce ? 1 : 0.18)
@@ -23,12 +27,14 @@ export default function Cursor() {
     }
     const leave = () => document.documentElement.classList.remove('has-cursor')
     const enter = () => shown && document.documentElement.classList.add('has-cursor')
+    const down = () => ring.current?.classList.add('down'), up = () => ring.current?.classList.remove('down')
+    addEventListener('pointerdown', down); addEventListener('pointerup', up)
     addEventListener('pointermove', move, { passive: true })
     addEventListener('pointerover', over, { passive: true })
     document.addEventListener('mouseleave', leave); document.addEventListener('mouseenter', enter)
     raf = requestAnimationFrame(loop)
     return () => {
-      cancelAnimationFrame(raf); removeEventListener('pointermove', move); removeEventListener('pointerover', over)
+      cancelAnimationFrame(raf); removeEventListener('pointerdown', down); removeEventListener('pointerup', up); removeEventListener('pointermove', move); removeEventListener('pointerover', over)
       document.removeEventListener('mouseleave', leave); document.removeEventListener('mouseenter', enter)
       document.documentElement.classList.remove('has-cursor')
     }
